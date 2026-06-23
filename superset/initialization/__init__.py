@@ -590,10 +590,11 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
 
         try:
             extensions = get_extensions()
-        except Exception:  # pylint: disable=broad-except  # noqa: S110
-            # If the db hasn't been initialized yet, an exception will be raised.
-            # It's fine to ignore this, as in this case there are no extensions
-            # present yet.
+        except Exception:  # pylint: disable=broad-except
+            logger.debug(
+                "Unable to load extensions (database may not be initialized yet)",
+                exc_info=True,
+            )
             return
 
         for extension in extensions.values():
@@ -817,6 +818,7 @@ class SupersetAppInitializer:  # pylint: disable=too-many-public-methods
                 # Simple connection test
                 db.engine.execute(text("SELECT 1"))
         except Exception:
+            logger.warning("Database connection check failed", exc_info=True)
             db_uri = self.database_uri
 
             if db_uri:

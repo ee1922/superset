@@ -19,11 +19,14 @@
 Centralized version metadata utilities for Apache Superset.
 """
 
+import logging
 import os
 import subprocess
 from typing import Any
 
 from flask import current_app as app
+
+logger = logging.getLogger(__name__)
 
 
 def get_version_metadata() -> dict[str, Any]:
@@ -99,6 +102,7 @@ def _get_local_branch() -> str | None:
         branch = output.decode().strip()
         return None if branch == "HEAD" else branch
     except Exception:  # pylint: disable=broad-except
+        logger.debug("Unable to get git branch", exc_info=True)
         return None
 
 
@@ -112,4 +116,5 @@ def _get_local_sha() -> str | None:
         )
         return output.decode().strip()
     except Exception:  # pylint: disable=broad-except
+        logger.debug("Unable to get git SHA", exc_info=True)
         return None

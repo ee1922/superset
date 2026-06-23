@@ -553,7 +553,7 @@ def markdown(raw: str, markup_wrap: bool | None = False) -> str:
     # nh3 preserves supported link attributes and enforces a safe rel value.
     safe = nh3.clean(safe, tags=safe_markdown_tags, attributes=safe_markdown_attrs)
     if markup_wrap:
-        safe = Markup(safe)
+        safe = Markup(safe)  # noqa: S704
     return safe
 
 
@@ -628,6 +628,7 @@ def sanitize_url(url: str) -> str:
         return ""
 
     except Exception:
+        logger.warning("Failed to parse URL for sanitization", exc_info=True)
         return ""
 
 
@@ -1469,7 +1470,7 @@ def get_username() -> str | None:
 
     try:
         return g.user.username
-    except Exception:  # pylint: disable=broad-except
+    except (AttributeError, RuntimeError):
         return None
 
 
@@ -1487,7 +1488,7 @@ def get_user_id() -> int | None:
 
     try:
         return g.user.id
-    except Exception:  # pylint: disable=broad-except
+    except (AttributeError, RuntimeError):
         return None
 
 
@@ -1500,7 +1501,7 @@ def get_user_email() -> str | None:
 
     try:
         return g.user.email
-    except Exception:  # pylint: disable=broad-except
+    except (AttributeError, RuntimeError):
         return None
 
 

@@ -175,6 +175,7 @@ class HiveEngineSpec(PrestoEngineSpec):
         try:
             return super().fetch_data(cursor, limit)
         except pyhive.exc.ProgrammingError:
+            logger.warning("ProgrammingError while fetching Hive data", exc_info=True)
             return []
 
     @classmethod
@@ -464,7 +465,11 @@ class HiveEngineSpec(PrestoEngineSpec):
                 show_first=True,
             )
         except Exception:  # pylint: disable=broad-except
-            # table is not partitioned
+            logger.debug(
+                "Unable to get latest partition for table %s",
+                table,
+                exc_info=True,
+            )
             return None
         if values is not None and columns is not None:
             for col_name, value in zip(col_names, values, strict=False):

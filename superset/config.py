@@ -127,6 +127,7 @@ def _try_json_readversion(filepath: str) -> str | None:
         with open(filepath) as f:
             return json.load(f).get("version")
     except Exception:  # pylint: disable=broad-except
+        logger.debug("Unable to read version from %s", filepath, exc_info=True)
         return None
 
 
@@ -135,6 +136,7 @@ def _try_json_readsha(filepath: str, length: int) -> str | None:
         with open(filepath) as f:
             return json.load(f).get("GIT_SHA")[:length]
     except Exception:  # pylint: disable=broad-except
+        logger.debug("Unable to read SHA from %s", filepath, exc_info=True)
         return None
 
 
