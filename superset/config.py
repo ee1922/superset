@@ -1242,7 +1242,7 @@ STORE_CACHE_KEYS_IN_METADATA_DB = False
 # CORS Options
 # NOTE: enabling this requires installing the cors-related python dependencies
 # `pip install .[cors]` or `pip install apache_superset[cors]`, depending
-ENABLE_CORS = True
+ENABLE_CORS = False
 CORS_OPTIONS: dict[Any, Any] = {
     "origins": [
         "https://tile.openstreetmap.org",
@@ -1731,7 +1731,7 @@ SMTP_STARTTLS = True
 SMTP_SSL = False
 SMTP_USER = "superset"
 SMTP_PORT = 25
-SMTP_PASSWORD = "superset"  # noqa: S105
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")  # noqa: S105
 SMTP_MAIL_FROM = "superset@superset.com"
 # If True creates a default SSL context with ssl.Purpose.CLIENT_AUTH using the
 # default system root CA certificates.
@@ -2309,8 +2309,13 @@ TALISMAN_CONFIG = {
         "script-src": ["'self'", "'strict-dynamic'"],
     },
     "content_security_policy_nonce_in": ["script-src"],
-    "force_https": False,
-    "session_cookie_secure": False,
+    # Production deployments should set TALISMAN_FORCE_HTTPS=true and
+    # TALISMAN_SESSION_COOKIE_SECURE=true via environment variables or
+    # superset_config.py to ensure cookies are only sent over TLS.
+    "force_https": utils.cast_to_boolean(os.environ.get("TALISMAN_FORCE_HTTPS", False)),
+    "session_cookie_secure": utils.cast_to_boolean(
+        os.environ.get("TALISMAN_SESSION_COOKIE_SECURE", False)
+    ),
 }
 # React requires `eval` to work correctly in dev mode
 TALISMAN_DEV_CONFIG = {
@@ -2360,6 +2365,8 @@ TALISMAN_DEV_CONFIG = {
     "session_cookie_secure": False,
 }
 
+# Production deployments should set SESSION_COOKIE_SECURE=true via environment
+# or superset_config.py so session cookies are only transmitted over TLS.
 #
 # Flask session cookie options
 #
@@ -2407,8 +2414,9 @@ PREVENT_UNSAFE_DEFAULT_URLS_ON_DATASET = True
 #     r"^https://.+\.domain1\.com\/?.*", r"^https://.+\.domain2\.com\/?.*"
 # ]
 # Local file:// URIs used for bundled example data are always permitted
-# regardless of this setting.
-DATASET_IMPORT_ALLOWED_DATA_URLS = [r".*"]
+# regardless of this setting.  The empty default means no remote URLs
+# are allowed until the operator explicitly configures a pattern list.
+DATASET_IMPORT_ALLOWED_DATA_URLS: list[str] = []
 
 # When True, dataset import is permitted to fetch data from private/internal
 # IP addresses (RFC-1918, loopback, link-local). Intended for air-gapped or
